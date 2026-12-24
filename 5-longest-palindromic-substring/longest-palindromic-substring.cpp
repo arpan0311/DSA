@@ -2,6 +2,7 @@ class Solution {
 public:
     int dp[1001][1001];
     bool solve(string& s, int i, int j) {
+        
         if (i >= j) {
             return true;
         }
