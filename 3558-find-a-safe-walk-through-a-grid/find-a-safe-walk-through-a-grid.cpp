@@ -1,40 +1,39 @@
 class Solution {
 public:
-    int dp[51][51][102];
-    bool solve(vector<vector<int>>& grid, int i, int j, int cnt,
-               vector<vector<bool>>& vis) {
-        // base case
-        if (i < 0 || i >= grid.size() || j < 0 || j >= grid[0].size() ||
-            vis[i][j]) {
-            return false;
-        }
-        if(dp[i][j][cnt]!=-1){
-            return dp[i][j][cnt];
-        }
-        // health
-        cnt -= grid[i][j];
-        if (cnt < 1) {
-            return false;
-        }
-        
-        if (i == grid.size() - 1 && j == grid[0].size() - 1) {
-            return true;
-        }
-        vis[i][j] = true;
-        bool up = false, down = false, left = false, right = false;
-        up = solve(grid, i - 1, j, cnt, vis);
-        down = solve(grid, i + 1, j, cnt, vis);
-        left = solve(grid, i, j - 1, cnt, vis);
-        right = solve(grid, i, j + 1, cnt, vis);
-
-        vis[i][j] = false;
-        cnt += grid[i][j];
-        return dp[i][j][cnt]= up || down || left || right;
-    }
-    bool findSafeWalk(vector<vector<int>>& grid, int health) {
+    int bfs_0_1(vector<vector<int>>& grid) {
+        // row, col
         int n = grid.size(), m = grid[0].size();
         vector<vector<bool>> vis(n, vector<bool>(m, false));
-        memset(dp,-1,sizeof(dp));
-        return solve(grid, 0, 0, health, vis);
+        deque<pair<int, int>> dq;
+        vector<vector<int>> res(n, vector<int>(m, INT_MAX));
+        res[0][0] = grid[0][0];
+        dq.push_front({0, 0});
+        vis[0][0] = true;
+        int row[4] = {1, -1, 0, 0};
+        int col[4] = {0, 0, 1, -1};
+        while (!dq.empty()) {
+            auto [r, c] = dq.front();
+            dq.pop_front();
+            for (int i = 0; i < 4; i++) {
+                int new_row = r + row[i];
+                int new_col = c + col[i];
+                if (new_row < 0 || new_row >= n || new_col < 0 || new_col >= m) {
+                    continue;
+                }
+                int curr_cost = res[r][c] + grid[new_row][new_col];
+                if (res[new_row][new_col] > curr_cost) {
+                    res[new_row][new_col] = res[r][c] + grid[new_row][new_col];
+                    if (grid[new_row][new_col] == 0) {
+                        dq.push_front({new_row, new_col});
+                    } else {
+                        dq.push_back({new_row, new_col});
+                    }
+                }
+            }
+        }
+        return res[n - 1][m - 1];
+    }
+    bool findSafeWalk(vector<vector<int>>& grid, int health) {
+        return health - bfs_0_1(grid) >= 1;
     }
 };
