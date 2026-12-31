@@ -1,79 +1,65 @@
 class Trie {
 public:
-    struct Node {
-        Node* links[26];
-        bool flag = false;
-
-        // constructor to initialize links
-        Node() {
-            for(int i = 0; i < 26; i++) {
-                links[i] = NULL;
-            }
-        }
-
-        bool containkey(char ch) {
-            return links[ch - 'a'] != NULL;
-        }
-
-        void put(char ch, Node* node) {
-            links[ch - 'a'] = node;
-        }
-
-        Node* get(char ch) {
-            return links[ch - 'a'];
-        }
-
-        void setEnd() {
-            flag = true;
-        }
-
-        bool isEnd() {
-            return flag;
-        }
+    struct trieNode {
+        bool isEndOfWord;
+        trieNode* children[26];
     };
 
-    Node* root;
+    trieNode* getNode() {
+        trieNode* newNode = new trieNode();
+        newNode->isEndOfWord = false;
+        for (int i = 0; i < 26; i++) {
+            newNode->children[i] = nullptr;
+        }
+        return newNode;
+    }
+
+    trieNode* root;
 
     Trie() {
-        root = new Node();
+        root = getNode();
     }
 
     void insert(string word) {
-        Node* node = root;
-
-        for(int i = 0; i < word.length(); i++) {
-            if(!node->containkey(word[i])) {
-                node->put(word[i], new Node());
+        trieNode* crawler = root;
+        for (int i = 0; i < word.size(); i++) {
+            char ch = word[i];
+            int idx = ch - 'a';
+            if (crawler->children[idx] == NULL) {
+                crawler->children[idx] = getNode();
             }
-            node = node->get(word[i]); 
+            crawler = crawler->children[idx];
         }
-
-        node->setEnd();
+        crawler->isEndOfWord = true;
     }
 
     bool search(string word) {
-        Node* node = root;
-
-        for(int i = 0; i < word.length(); i++) {
-            if(!node->containkey(word[i])) {
+        trieNode* crawler = root;
+        for (int i = 0; i < word.size(); i++) {
+            char ch = word[i];
+            int idx = ch - 'a';
+            if (crawler->children[idx] == nullptr) {
                 return false;
             }
-            node = node->get(word[i]);
+            crawler = crawler->children[idx];
         }
 
-        return node->isEnd();
+        if (crawler != nullptr && crawler->isEndOfWord) {
+            return true;
+        }
+        return false;
     }
 
-    bool startsWith(string prefix) {
-        Node* node = root;
-
-        for(int i = 0; i < prefix.length(); i++) {
-            if(!node->containkey(prefix[i])) {
+    bool startsWith(string word) {
+        trieNode* crawler = root;
+        for (int i = 0; i < word.size(); i++) {
+            char ch = word[i];
+            int idx = ch - 'a';
+            if (crawler->children[idx] == nullptr) {
                 return false;
             }
-            node = node->get(prefix[i]);
+            crawler = crawler->children[idx];
         }
-
         return true;
     }
 };
