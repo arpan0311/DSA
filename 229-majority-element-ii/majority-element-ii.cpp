@@ -1,49 +1,58 @@
 class Solution {
 public:
     vector<int> majorityElement(vector<int>& nums) {
-        int val1=INT_MIN,val2=INT_MIN;
-        int cnt=0,cnt1=0;
-        int n=nums.size();
-        for(int i=0;i<n;i++){
-            if(cnt==0&&nums[i]!=val2){
-                val1=nums[i];
+         int n = nums.size();
+        int el1 = INT_MIN, el2 = INT_MIN;
+        int cnt = 0, cnt2 = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (cnt == 0 && nums[i] != el2) {
+                cnt++;
+                el1 = nums[i];
+            }
+            else if (cnt2 == 0 && nums[i] != el1) {
+                cnt2++;
+                el2 = nums[i];
+            }
+            else if (nums[i] == el1) {
                 cnt++;
             }
-            else if(cnt1==0&&nums[i]!=val1){
-                val2=nums[i];
-                cnt1++;
+            else if (nums[i] == el2) {
+                cnt2++;
             }
-            else if(nums[i]==val1){
-                cnt++;
-                // cnt1--;
-            }
-            else if(nums[i]==val2){
-                // cnt--;
-                cnt1++;
-            }
-            else{
+            else {
                 cnt--;
-                cnt1--;
+                cnt2--;
             }
-          
         }
 
-        int v1=0,v2=0;
-        for(int i=0;i<nums.size();i++){
-            if(val1==nums[i]){
-                v1++;
+        int cnt1 = 0;
+        cnt = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (el1 == nums[i]) {
+                cnt++;
             }
-            else if(val2==nums[i]){
-                v2++;
+            else if (el2 == nums[i]) {
+                cnt1++;
             }
-        }                  
-        cout<<val1<<" "<<val2<<" ";
-        vector<int>answer;
-        if(v1>=(nums.size()/3+1)){
-            answer.push_back(val1);
         }
-      if(v2>=(nums.size()/3+1)){
-            answer.push_back(val2);
+
+        vector<int>answer;
+        cnt=0,cnt1=0;
+        for(int i=0;i<nums.size();i++){
+            if(nums[i]==el1){
+                cnt++;
+            }
+            else if(nums[i]==el2){
+                cnt1++;
+            }
+        }
+        if(cnt1>=(nums.size()/3)+1){
+            answer.push_back(el2);
+        }
+        if(cnt>=(nums.size()/3)+1){
+            answer.push_back(el1);
         }
         return answer;
     }
