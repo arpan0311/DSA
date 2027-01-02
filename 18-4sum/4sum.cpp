@@ -4,38 +4,49 @@ public:
         if (nums.size() < 4) {
             return {};
         }
+
+        vector<vector<int>> res;
         sort(nums.begin(), nums.end());
-        vector<vector<int>> answer;
-        for (int i = 0; i < nums.size() - 3; i++) {
-            if (i - 1 >= 0 && nums[i] == nums[i - 1]) {
+
+        for (int i = 0; i < nums.size(); i++) {
+            if (i > 0 && nums[i - 1] == nums[i]) {
                 continue;
             }
-            for (int j = i + 1; j < nums.size() - 2; j++) {
-                if (j > i + 1 && nums[j] == nums[j - 1]) {
+
+            for (int j = i + 1; j < nums.size(); j++) {
+               
+                if (j > i + 1 && nums[j - 1] == nums[j]) {
                     continue;
                 }
+
                 int k = j + 1, l = nums.size() - 1;
+
                 while (k < l) {
-                    long long curr_sum =
-                        (long long)nums[i] + nums[j] + nums[k] + nums[l];
-                    if (curr_sum < target) {
+                    long long val = 0LL + nums[i] + nums[j] + nums[k] + nums[l];
+
+                    if (val < target) {
                         k++;
-                    } else if (curr_sum > target) {
+                    } else if (val > target) {
                         l--;
                     } else {
-                        answer.push_back({nums[i], nums[j], nums[k], nums[l]});
-                        while (k + 1 < l && nums[k] == nums[k + 1]) {
-                            k++;
-                        }
-                        while (l - 1 > k && nums[l] == nums[l - 1]) {
-                            l--;
-                        }
+                        vector<int> temp = {nums[i], nums[j], nums[k], nums[l]};
+                        res.push_back(temp);
+
                         k++;
                         l--;
+
+                        while (k < l && nums[k] == nums[k - 1]) {
+                            k++;
+                        }
+
+                        while (k < l && nums[l] == nums[l + 1]) {
+                            l--;
+                        }
                     }
                 }
             }
         }
-        return answer;
+
+        return res;
     }
 };
