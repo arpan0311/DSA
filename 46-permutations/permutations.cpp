@@ -1,31 +1,32 @@
 class Solution {
 public:
-    void solve(vector<int>& nums, vector<int>& temp,
-               vector<vector<int>>& answer, int mask) {
-        if (temp.size() == nums.size()) {
-            answer.push_back(temp);
-            return;
-        }
-
+    void solve(vector<int>& nums, vector<int> temp, vector<vector<int>>& answer,
+               vector<bool>& can_pick, int idx) {
+        
+            if (temp.size() == nums.size()) {
+                answer.push_back(temp);
+                return;
+            }
+           
+        
         for (int i = 0; i < nums.size(); i++) {
-
-            if (!(mask & (1 << i))) {
+            if (!can_pick[i]) {
                 temp.push_back(nums[i]);
-
-                solve(nums, temp, answer, mask | (1 << i));
-
+                can_pick[i] = true;
+                solve(nums, temp, answer, can_pick, i + 1);
                 temp.pop_back();
+                can_pick[i] = false;
             }
         }
     }
 
     vector<vector<int>> permute(vector<int>& nums) {
-        int bits = 0;
-        vector<vector<int>> answer;
-
         int n = nums.size();
+        vector<vector<int>> answer;
         vector<int> temp;
-        solve(nums, temp, answer, bits);
+        vector<bool> can_pick(n, false);
+        solve(nums, temp, answer, can_pick, 0);
+
         return answer;
     }
 };
